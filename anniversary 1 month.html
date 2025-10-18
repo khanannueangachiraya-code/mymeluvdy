@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ครบรอบ — จดหมายรัก</title>
+<style>
+  :root{
+    --bg:#f7f3ef;
+    --paper:#fffdf8;
+    --accent:#ff6b81;
+    --shadow: rgba(10,10,10,0.12);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: linear-gradient(180deg,#f6f2ee 0%, #efe8e4 100%);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color:#333;
+    overflow:hidden;
+  }
+  .stage{
+    width:360px;
+    max-width:92vw;
+    text-align:center;
+    position:relative;
+  }
+  h1{
+    font-size:18px;
+    margin:0 0 18px 0;
+    color:#333;
+  }
+  p.lead{
+    margin:0 0 18px 0;
+    color:#666;
+    font-size:14px;
+  }
+
+  /* Envelope */
+  .envelope-wrap{
+    position:relative;
+    width:320px;
+    height:210px;
+    margin:0 auto 18px;
+    perspective:1000px;
+    cursor:pointer;
+  }
+  .envelope{
+    width:100%;
+    height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition: transform 800ms cubic-bezier(.2,.9,.3,1);
+  }
+  .env-back{
+    position:absolute;
+    inset:0;
+    background: linear-gradient(180deg, #ffecec 0%, #fff 100%);
+    border-radius:10px;
+    box-shadow: 0 12px 30px var(--shadow);
+    border:1px solid rgba(0,0,0,0.03);
+    transform: translateZ(-1px);
+    overflow:hidden;
+  }
+  .flap{
+    position:absolute;
+    left:0; right:0; top:0;
+    height:60%;
+    background: linear-gradient(180deg,#ffd6dc 0%, #ff9fb0 100%);
+    border-top-left-radius:10px;
+    border-top-right-radius:10px;
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform 900ms cubic-bezier(.2,.9,.3,1);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:2;
+  }
+  .flap::after{
+    content:'';
+    width:0;height:0;
+    border-left:160px solid transparent;
+    border-right:160px solid transparent;
+    border-bottom:80px solid rgba(255,255,255,0.06);
+    position:absolute;
+    top:48%; left:0;
+  }
+  .seal{
+    width:72px;
+    height:72px;
+    border-radius:50%;
+    background: linear-gradient(180deg,#ff9fb0,#ff6b81);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-weight:700;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(18px);
+  }
+  .letter{
+    position:absolute;
+    left:12px; right:12px; top:28%;
+    height:62%;
+    background:var(--paper);
+    border-radius:6px;
+    padding:18px 16px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+    transform-origin: top center;
+    transform: translateY(10px) rotateX(0deg);
+    transition: transform 900ms cubic-bezier(.2,.9,.3,1), opacity 400ms;
+    opacity:0;
+    overflow:auto;
+    z-index:1;
+  }
+  .letter.open{
+    opacity:1;
+    z-index:5; /* ดันขึ้นมาเหนือ flap */
+  }
+  .letter h2{
+    margin:0 0 8px 0;
+    font-size:16px;
+    letter-spacing:0.3px;
+  }
+  .letter p{
+    margin:0;
+    white-space:pre-wrap;
+    font-size:15px;
+    line-height:1.5;
+    color:#333;
+  }
+  .envelope.open .flap{
+    transform: rotateX(-180deg);
+    box-shadow:none;
+  }
+  .envelope.open{
+    transform: translateY(-6px);
+  }
+  .envelope.open .letter{
+    transform: translateY(-22px) rotateX(0deg);
+    opacity:1;
+  }
+  .controls{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+  }
+  button{
+    border:0;
+    padding:10px 14px;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow: 0 6px 18px rgba(10,10,10,0.06);
+  }
+  .btn-open{
+    background: linear-gradient(90deg,#ff9fb0,#ff6b81);
+    color:white;
+  }
+  .btn-close{
+    background:transparent;
+    color:#555;
+    border:1px solid rgba(0,0,0,0.06);
+  }
+
+  /* Floating hearts */
+  .heart{
+    position:absolute;
+    font-size:20px;
+    opacity:0.8;
+    animation: floatUp 2.5s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) scale(1); opacity:1;}
+    100%{transform:translateY(-120px) scale(1.8); opacity:0;}
+  }
+
+  @media (max-width:420px){
+    .envelope-wrap{height:190px}
+    .flap{height:58%}
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <h1>สุขสันต์วันครบรอบ 1 เดือนน้า 💌</h1>
+    
+
+    <div class="envelope-wrap" id="envelopeWrap" title="กดเพื่อเปิดจดหมาย">
+      <div class="envelope" id="envelope">
+        <div class="env-back"></div>
+        <div class="flap" id="flap">
+          <div class="seal">❤️</div>
+        </div>
+        <div class="letter" id="letter">
+          <h2>ถึง เด็กอ้วน 💌</h2>
+          <p id="message">สุขสันต์วันครบรอบน้า
+            หนึ่งเดือนแล้วน้าาา ขอบคุณที่ทำให้พี่ยิ้มได้ทุกวันนะ ร้ากที่สูดดดด💕</p>
+          <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+            <button class="btn-close" id="closeBtn">ปิดจดหมาย</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-open" id="openBtn">เปิดจดหมาย</button>
+    </div>
+  </div>
+
+  <!-- เสียงเปิดจดหมาย -->
+  <audio id="openSound" preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3b86f3b51d.mp3?filename=pop-94319.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const letter = document.getElementById('letter');
+    const openBtn = document.getElementById('openBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const envelopeWrap = document.getElementById('envelopeWrap');
+    const sound = document.getElementById('openSound');
+
+    function createHearts(){
+      for(let i=0;i<6;i++){
+        const heart=document.createElement('div');
+        heart.classList.add('heart');
+        heart.textContent='🧡';
+        heart.style.left=(50+Math.random()*80-40)+'%';
+        heart.style.top='60%';
+        heart.style.fontSize=(16+Math.random()*16)+'px';
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),2500);
+      }
+    }
+
+    function openEnvelope(){
+      envelope.classList.add('open');
+      letter.classList.add('open');
+      sound.currentTime=0;
+      sound.play();
+      createHearts();
+    }
+    function closeEnvelope(){
+      envelope.classList.remove('open');
+      letter.classList.remove('open');
+    }
+
+    openBtn.addEventListener('click', openEnvelope);
+    envelopeWrap.addEventListener('click', openEnvelope);
+    closeBtn.addEventListener('click', (e)=>{
+      e.stopPropagation(); // ป้องกันไม่ให้คลิกทะลุไปซอง
+      closeEnvelope();
+    });
+  </script>
+</body>
+</html>
